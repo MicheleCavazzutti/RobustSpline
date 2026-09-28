@@ -477,7 +477,7 @@ transform_theta_location = function(theta, tspr){
 #'  final iteration of the selected method. A numerical vector of length \code{m}.
 #'  Only present when \code{method="IRLS"}.}
 #'  \item{"converged"}{ Indicator whether the estimation procedure successfully 
-#'  converged. Takes value 1 if converged, 0 otherwise. Only present when \code{method="IRLS"}.}
+#'  converged. Takes value 1 if converged, 0 otherwise. Only present when \code{method=c("IRLS","HuberQp","QuantileQp")}.}
 #'  \item{"obj_fun"}{ Objective function value evaluated at the estimated coefficients.}
 #' }
 #' 
@@ -672,6 +672,7 @@ ts_location = function(Y, tobs, r, type, alpha=1/2, tuning = NULL,
            gamma_hat = res_ts$gamma_hat,
            delta_hat = res_ts$delta_hat,
            hat_values = res$hat_values,
+           converged = res$converged,
            obj_fun = obj_fun_eval))
     if(method=="QuantileQp") return(
       list(lambda = lambda,
@@ -682,6 +683,7 @@ ts_location = function(Y, tobs, r, type, alpha=1/2, tuning = NULL,
            gamma_hat = res_ts$gamma_hat,
            delta_hat = res_ts$delta_hat,
            hat_values = res$hat_values,
+           converged = res$converged,
            obj_fun = obj_fun_eval))
   } else {
     n = length(Y)
@@ -724,6 +726,8 @@ ts_location = function(Y, tobs, r, type, alpha=1/2, tuning = NULL,
       hatvals[,jcv] = res$hat_values
       if(method=="IRLS"){
         weights[,jcv] = res$weights
+      }
+      if(method=="IRLS" | method=="HuberQp" | method=="QuantileQp"){
         converged[jcv] = res$converged
       }
       obj_fun[jcv] = obj_fun_eval

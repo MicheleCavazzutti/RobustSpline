@@ -153,7 +153,7 @@ a list is returned with the following components:
  final iteration of the selected method. A numerical vector of length \code{m}.
  Only present when \code{method="IRLS"}.}
  \item{"converged"}{ Indicator whether the estimation procedure successfully 
- converged. Takes value 1 if converged, 0 otherwise. Only present when \code{method="IRLS"}.}
+ converged. Takes value 1 if converged, 0 otherwise. Only present when \code{method=c("IRLS","HuberQp","QuantileQp")}.}
  \item{"obj_fun"}{ Objective function value evaluated at the estimated coefficients.}
 }
 
