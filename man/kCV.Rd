@@ -4,7 +4,7 @@
 \alias{kCV}
 \title{k-fold cross-validation for the IRLS procedure}
 \usage{
-kCV(lambda, Z, Y, H, type, alpha = 1/2, k = 5, vrs = "C", tuning = 1.345)
+kCV(lambda, Z, Y, H, type, alpha = 1/2, k = 5, vrs = "C", tuning = NULL)
 }
 \arguments{
 \item{lambda}{A candidate parameter value; non-negative real number.}
@@ -38,6 +38,11 @@ set to 5.}
 either \code{vrs="C"} for the \code{C++} version, or \code{vrs="R"} for the 
 \code{R} version. Both should give (nearly) identical results, see 
 \link{IRLS}.}
+
+\item{tuning}{A non-negative tuning constant passed to \link{IRLS}. If 
+\code{NULL} (default), the default of \link{IRLS} for the given \code{type} 
+is used (\code{1.345} for the Huber loss, \code{1/100} for the 
+absolute/quantile loss).}
 }
 \value{
 A numerical of medians of squared residuals for each fold of the 

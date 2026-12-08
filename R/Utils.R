@@ -520,8 +520,8 @@ ts_interpolate = function(Xtobs, r, p.out = 101, I=c(0,1),
 #' components chosen) is selected using cross-validation.
 #'
 #' @param X Matrix of observed values of \code{X} of size 
-#'  \code{n}-times-{p}, one row per observation, columns corresponding to the 
-#'  positions in the rows of \code{t}.
+#'  \code{n}-times-\code{p}, one row per observation, columns corresponding to the 
+#'  positions in \code{t}.
 #'
 #' @param Y Vector of responses of length \code{n}.
 #'  
@@ -531,23 +531,28 @@ ts_interpolate = function(Xtobs, r, p.out = 101, I=c(0,1),
 #' @param tau Order of the quantile to be used in the estimator. By default, 
 #' \code{tau=0.5}, which corresponds to the regression median.
 #' 
-#' @param Kmax Maximum number of functional principal components to be 
-#' considered. By default, set to \code{Kmax=10}.
+#' @param K_max Maximum number of functional principal components to be 
+#' considered. By default, set to \code{K_max=10}.
 #' 
 #' @param n_fine Number of equi-spaced points in the domain for the complete
 #' function. By default, set to \code{n_fine=200}.
 #'
 #' @return A list composed of
 #' \itemize{
+#'  \item{"mean_fun"}{ Estimated mean function evaluated at \code{t}.}
+#'  \item{"eigenfunctions"}{ Matrix of the selected \code{best_m} estimated 
+#'  eigenfunctions evaluated at \code{t}, one per column.}
+#'  \item{"eigenvalues"}{ The \code{best_m} largest estimated eigenvalues.}
+#'  \item{"scores"}{ Matrix of size \code{n}-times-\code{best_m} of FPCA scores.}
+#'  \item{"qr_fit"}{ The fitted \link[quantreg]{rq} object.}
 #'  \item{"fitted_Y"}{ A vector of \code{n} fitted values.}
 #'  \item{"alpha_hat"}{ Estimate of \code{alpha0}, a numerical value.}
-#'  \item{"beta_hat"}{ Estimate of the regression function \code{beta0} 
-#'  evaluated at the \code{p} points from \code{tobs}, where \code{X} was
-#'  observed.}
-#'  \item{"gcv_vals"}{ Observed values of the generalized cross-validation 
-#'  criteria for the selection of the dimension. A numerical vector of length
-#'  \code{Kmax}.}
-#'  \item{"best_m"}{ Selected dimension using generalized cross-validation.}
+#'  \item{"beta_fun"}{ Estimate of the regression function \code{beta0} 
+#'  evaluated at the \code{p} points from \code{t}.}
+#'  \item{"t"}{ The input vector \code{t}.}
+#'  \item{"gcv_vals"}{ Values of the generalized cross-validation criterion
+#'  for \code{1,...,K_max} components.}
+#'  \item{"best_m"}{ Selected number of components.}
 #' }
 #'
 #' @references
@@ -564,6 +569,8 @@ ts_interpolate = function(Xtobs, r, p.out = 101, I=c(0,1),
 #' (res = qr_fpca_piecewise_fine(X, Y, tobs))
 #' 
 #' @importFrom quantreg rq
+#' @importFrom stats fitted coef
+#' 
 #' @export
 
 qr_fpca_piecewise_fine <- function(X, Y, t, tau = 0.5, K_max = 10, n_fine = 200) {

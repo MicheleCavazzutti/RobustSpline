@@ -194,7 +194,7 @@ arma::vec psiwC (arma::vec t, int type, double alpha, double tuning)
 /// - (Relatively) Slow convergence is possible with very robust losses (type 1, 3)
 /// - Matrix singularity warnings suppressed (ARMA_WARN_LEVEL=1)
 /// - May not converge for ill-conditioned problems
-/// - Implementation for absolute/quantile loss (type = 3) doesn't solve the real
+/// - Implementation for absolute/quantile loss (type = 1) doesn't solve the real
 ///   absolute/quantile problem, but a Huber-like approximation of it.
 ///   See the quadratic programming solver for an exact solution of the problem
 /// 
@@ -596,7 +596,7 @@ Rcpp::List HuberQpC(const arma::sp_mat& Z,
   arma::vec qvec = arma::zeros<arma::vec>(n_vars);
   // q[p+n:p+2n] = w * delta (cost on slack variable t)
   for(int i = 0; i < n; ++i) {
-    qvec(p + n + i) = w(i) * delta;          // Peso * delta solo su t
+    qvec(p + n + i) = w(i) * delta;
   }
 
   // Build constraint matrix A
@@ -769,7 +769,7 @@ Rcpp::List QuantileQpC(const arma::sp_mat& Z,
   Psp.submat(0, 0, p-1, p-1) = arma::sp_mat(H_p);
 
   // Blocks (p:p+2n, p:p+2n): eps*I on slack variables
-  for(int j = p; j < n_vars; ++j) Psp(j, j) = 1e-6;
+  for(int j = p; j < n_vars; ++j) Psp(j, j) = 1e-12;
 
   // Keep upper triangle only
   Psp = arma::trimatu(Psp);

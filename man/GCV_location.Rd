@@ -67,13 +67,26 @@ either \code{vrs="C"} for the \code{C++} version, or \code{vrs="R"} for the
 \link{IRLS} and \link{ridge}.}
 
 \item{method}{A method for estimating the fit. Possible options are 
-\code{"IRLS"} for the IRLS algorithm, or \code{"ridge"} for ridge regression.
+\code{"IRLS"} for the IRLS algorithm, \code{"ridge"} for ridge regression,
+"HuberQp" for Huber regression or "QuantileQp" for abslute or quantile regression
 Ridge is applicable only if \code{type="square"}; this method is much faster,
-but provides only a non-robust fit.}
+but provides only a non-robust fit. HuberQp is applicable only if \code{type="Huber"};
+QuantileQp is applicable only if \code{type=c("quantile","absolute")};}
 
 \item{custfun}{A custom function combining the residuals \code{resids} and
 the hat values \code{hats}. The result of the function must be numeric, 
 see \link{GCV_crit}.}
+
+\item{resids.in}{Initialization of the vector of residuals used to launch 
+the IRLS algorithm. Optional, used only if \code{method="IRLS"}.}
+
+\item{toler}{A small positive constant specifying the tolerance level for 
+terminating the IRLS algorithm. The procedure stops if the maximum absolute 
+distance between the residuals in the previous iteration and the new 
+residuals drops below \code{toler}. Used only if \code{method="IRLS"}.}
+
+\item{imax}{Maximum number of allowed iterations of IRLS. Used only if 
+\code{method="IRLS"}.}
 
 \item{OSQP_res_abs}{Absolute tolerance for OSQP quadratic programming solver (default: 1e-6).}
 
@@ -83,15 +96,14 @@ see \link{GCV_crit}.}
 A named numerical vector of values. The length of the vector depends
 on the input. The vector contains the values:
 \itemize{
- \item{"AIC"}{ Akaike's information criterion given by 
- \code{mean(resids^2)+log(n)*mean(hats)}, where \code{n} is the length of
- both \code{resids} and \code{hats}.}
+ \item{"AIC"}{ Akaike's information criterion given by \code{mean(resids^2)+2*mean(hats)}.}
  \item{"GCV"}{ Leave-one-out cross-validation criterion given by
  \code{mean((resids^2)/((1-hats)^2))}.}
  \item{"GCV(tr)"}{ Modified leave-one-out cross-validation criterion 
  given by \code{mean((resids^2)/((1-mean(hats))^2))}.}
  \item{"BIC"}{ Bayes information criterion given by 
- \code{mean(resids^2)+2*mean(hats)}.}
+ \code{mean(resids^2)+log(n)*mean(hats)}, where \code{n} is the length of
+ both \code{resids} and \code{hats}.}
  \item{"rGCV"}{ A robust version of \code{GCV} where mean is replaced
  by a robust M-estimator of scale of \code{resids/(1-hats)}, see 
  \link[robustbase]{scaleTau2} for details.}

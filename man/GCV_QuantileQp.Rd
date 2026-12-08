@@ -48,15 +48,14 @@ hat values \code{hats}. The result of the function must be numeric, see
 A named numerical vector of values. The length of the vector depends
 on the input. The vector contains the values:
 \itemize{
- \item{"AIC"}{ Akaike's information criterion given by 
- \code{mean(resids^2)+log(n)*mean(hats)}, where \code{n} is the length of
- both \code{resids} and \code{hats}.}
+ \item{"AIC"}{ Akaike's information criterion given by \code{mean(resids^2)+2*mean(hats)}.}
  \item{"GCV"}{ Leave-one-out cross-validation criterion given by
  \code{mean((resids^2)/((1-hats)^2))}.}
  \item{"GCV(tr)"}{ Modified leave-one-out cross-validation criterion 
  given by \code{mean((resids^2)/((1-mean(hats))^2))}.}
  \item{"BIC"}{ Bayes information criterion given by 
- \code{mean(resids^2)+2*mean(hats)}.}
+ \code{mean(resids^2)+log(n)*mean(hats)}, where \code{n} is the length of
+ both \code{resids} and \code{hats}.}
  \item{"rGCV"}{ A robust version of \code{GCV} where mean is replaced
  by a robust M-estimator of scale of \code{resids/(1-hats)}, see 
  \link[robustbase]{scaleTau2} for details.}

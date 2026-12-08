@@ -5,6 +5,16 @@ echo "Configuring OSQP (CMake build)..."
 # Fail on first error
 set -e
 
+# Locate cmake (also checks the default macOS app location)
+CMAKE_BIN=$(command -v cmake 2>/dev/null || true)
+if [ -z "$CMAKE_BIN" ] && [ -x "/Applications/CMake.app/Contents/bin/cmake" ]; then
+  CMAKE_BIN="/Applications/CMake.app/Contents/bin/cmake"
+fi
+if [ -z "$CMAKE_BIN" ]; then
+  echo "Error: cmake not found. Please install CMake (https://cmake.org) and add it to PATH."
+  exit 1
+fi
+
 OSQP_DIR="src/osqp"
 BUILD_DIR="$OSQP_DIR/build"
 
@@ -17,7 +27,7 @@ fi
 mkdir -p "$BUILD_DIR"
 
 echo "Running CMake..."
-cmake -S "$OSQP_DIR" -B "$BUILD_DIR" \
+"$CMAKE_BIN" -S "$OSQP_DIR" -B "$BUILD_DIR" \
   -DCMAKE_BUILD_TYPE=Release \
   -DBUILD_SHARED_LIBS=OFF \
   -DOSQP_BUILD_DEMO=OFF \
@@ -28,6 +38,6 @@ cmake -S "$OSQP_DIR" -B "$BUILD_DIR" \
   -DOSQP_BUILD_CLI=OFF
 
 echo "Building OSQP..."
-cmake --build "$BUILD_DIR" --config Release
+"$CMAKE_BIN" --build "$BUILD_DIR" --config Release
 
 echo "OSQP build completed."

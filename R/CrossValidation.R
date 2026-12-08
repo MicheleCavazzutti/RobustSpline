@@ -67,14 +67,14 @@
 #' on the input. The vector contains the values:
 #' \itemize{
 #'  \item{"AIC"}{ Akaike's information criterion given by 
-#'  \code{mean(resids^2)+log(n)*mean(hats)}, where \code{n} is the length of
-#'  both \code{resids} and \code{hats}.}
+#'  \code{mean(resids^2)+2*mean(hats)}.}
 #'  \item{"GCV"}{ Leave-one-out cross-validation criterion given by
 #'  \code{mean((resids^2)/((1-hats)^2))}.}
 #'  \item{"GCV(tr)"}{ Modified leave-one-out cross-validation criterion 
 #'  given by \code{mean((resids^2)/((1-mean(hats))^2))}.}
 #'  \item{"BIC"}{ Bayes information criterion given by 
-#'  \code{mean(resids^2)+2*mean(hats)}.}
+#'  \code{mean(resids^2)+log(n)*mean(hats)}, where \code{n} is the length of
+#'  both \code{resids} and \code{hats}.}
 #'  \item{"rGCV"}{ A robust version of \code{GCV} where mean is replaced
 #'  by a robust M-estimator of scale of \code{resids/(1-hats)}, see 
 #'  \link[robustbase]{scaleTau2} for details.}
@@ -167,13 +167,27 @@ GCV <- function(lambda, Z, Y, H, type, tuning = NULL, alpha = 1/2, sc = 1,
 #' \link{IRLS} and \link{ridge}.
 #' 
 #' @param method A method for estimating the fit. Possible options are 
-#' \code{"IRLS"} for the IRLS algorithm, or \code{"ridge"} for ridge regression.
+#' \code{"IRLS"} for the IRLS algorithm, \code{"ridge"} for ridge regression,
+#' "HuberQp" for Huber regression or "QuantileQp" for abslute or quantile regression
 #' Ridge is applicable only if \code{type="square"}; this method is much faster,
-#' but provides only a non-robust fit.
+#' but provides only a non-robust fit. HuberQp is applicable only if \code{type="Huber"};
+#' QuantileQp is applicable only if \code{type=c("quantile","absolute")};
+#' 
 #'
 #' @param custfun A custom function combining the residuals \code{resids} and
 #' the hat values \code{hats}. The result of the function must be numeric, 
 #' see \link{GCV_crit}.
+#' 
+#' @param resids.in Initialization of the vector of residuals used to launch 
+#' the IRLS algorithm. Optional, used only if \code{method="IRLS"}.
+#' 
+#' @param toler A small positive constant specifying the tolerance level for 
+#' terminating the IRLS algorithm. The procedure stops if the maximum absolute 
+#' distance between the residuals in the previous iteration and the new 
+#' residuals drops below \code{toler}. Used only if \code{method="IRLS"}.
+#' 
+#' @param imax Maximum number of allowed iterations of IRLS. Used only if 
+#' \code{method="IRLS"}.
 #' 
 #' @param OSQP_res_abs Absolute tolerance for OSQP quadratic programming solver (default: 1e-6).
 #' 
@@ -187,15 +201,14 @@ GCV <- function(lambda, Z, Y, H, type, tuning = NULL, alpha = 1/2, sc = 1,
 #' @return A named numerical vector of values. The length of the vector depends
 #' on the input. The vector contains the values:
 #' \itemize{
-#'  \item{"AIC"}{ Akaike's information criterion given by 
-#'  \code{mean(resids^2)+log(n)*mean(hats)}, where \code{n} is the length of
-#'  both \code{resids} and \code{hats}.}
+#'  \item{"AIC"}{ Akaike's information criterion given by \code{mean(resids^2)+2*mean(hats)}.}
 #'  \item{"GCV"}{ Leave-one-out cross-validation criterion given by
 #'  \code{mean((resids^2)/((1-hats)^2))}.}
 #'  \item{"GCV(tr)"}{ Modified leave-one-out cross-validation criterion 
 #'  given by \code{mean((resids^2)/((1-mean(hats))^2))}.}
 #'  \item{"BIC"}{ Bayes information criterion given by 
-#'  \code{mean(resids^2)+2*mean(hats)}.}
+#'  \code{mean(resids^2)+log(n)*mean(hats)}, where \code{n} is the length of
+#'  both \code{resids} and \code{hats}.}
 #'  \item{"rGCV"}{ A robust version of \code{GCV} where mean is replaced
 #'  by a robust M-estimator of scale of \code{resids/(1-hats)}, see 
 #'  \link[robustbase]{scaleTau2} for details.}
@@ -304,15 +317,14 @@ GCV_location <- function(lambda, Z, Y, H, type, tuning = NULL, alpha=1/2, w, vrs
 #' @return A named numerical vector of values. The length of the vector depends
 #' on the input. The vector contains the values:
 #' \itemize{
-#'  \item{"AIC"}{ Akaike's information criterion given by 
-#'  \code{mean(resids^2)+log(n)*mean(hats)}, where \code{n} is the length of
-#'  both \code{resids} and \code{hats}.}
+#'  \item{"AIC"}{ Akaike's information criterion given by \code{mean(resids^2)+2*mean(hats)}.}
 #'  \item{"GCV"}{ Leave-one-out cross-validation criterion given by
 #'  \code{mean((resids^2)/((1-hats)^2))}.}
 #'  \item{"GCV(tr)"}{ Modified leave-one-out cross-validation criterion 
 #'  given by \code{mean((resids^2)/((1-mean(hats))^2))}.}
 #'  \item{"BIC"}{ Bayes information criterion given by 
-#'  \code{mean(resids^2)+2*mean(hats)}.}
+#'  \code{mean(resids^2)+log(n)*mean(hats)}, where \code{n} is the length of
+#'  both \code{resids} and \code{hats}.}
 #'  \item{"rGCV"}{ A robust version of \code{GCV} where mean is replaced
 #'  by a robust M-estimator of scale of \code{resids/(1-hats)}, see 
 #'  \link[robustbase]{scaleTau2} for details.}
@@ -388,15 +400,14 @@ GCV_ridge <- function(lambda,Z,Y,H,vrs="C",custfun=NULL){
 #' @return A named numerical vector of values. The length of the vector depends
 #' on the input. The vector contains the values:
 #' \itemize{
-#'  \item{"AIC"}{ Akaike's information criterion given by 
-#'  \code{mean(resids^2)+log(n)*mean(hats)}, where \code{n} is the length of
-#'  both \code{resids} and \code{hats}.}
+#'  \item{"AIC"}{ Akaike's information criterion given by \code{mean(resids^2)+2*mean(hats)}.}
 #'  \item{"GCV"}{ Leave-one-out cross-validation criterion given by
 #'  \code{mean((resids^2)/((1-hats)^2))}.}
 #'  \item{"GCV(tr)"}{ Modified leave-one-out cross-validation criterion 
 #'  given by \code{mean((resids^2)/((1-mean(hats))^2))}.}
 #'  \item{"BIC"}{ Bayes information criterion given by 
-#'  \code{mean(resids^2)+2*mean(hats)}.}
+#'  \code{mean(resids^2)+log(n)*mean(hats)}, where \code{n} is the length of
+#'  both \code{resids} and \code{hats}.}
 #'  \item{"rGCV"}{ A robust version of \code{GCV} where mean is replaced
 #'  by a robust M-estimator of scale of \code{resids/(1-hats)}, see 
 #'  \link[robustbase]{scaleTau2} for details.}
@@ -473,15 +484,14 @@ GCV_HuberQp <- function(lambda, Z, Y, H, vrs="C", tuning = NULL, custfun=NULL, O
 #' @return A named numerical vector of values. The length of the vector depends
 #' on the input. The vector contains the values:
 #' \itemize{
-#'  \item{"AIC"}{ Akaike's information criterion given by 
-#'  \code{mean(resids^2)+log(n)*mean(hats)}, where \code{n} is the length of
-#'  both \code{resids} and \code{hats}.}
+#'  \item{"AIC"}{ Akaike's information criterion given by \code{mean(resids^2)+2*mean(hats)}.}
 #'  \item{"GCV"}{ Leave-one-out cross-validation criterion given by
 #'  \code{mean((resids^2)/((1-hats)^2))}.}
 #'  \item{"GCV(tr)"}{ Modified leave-one-out cross-validation criterion 
 #'  given by \code{mean((resids^2)/((1-mean(hats))^2))}.}
 #'  \item{"BIC"}{ Bayes information criterion given by 
-#'  \code{mean(resids^2)+2*mean(hats)}.}
+#'  \code{mean(resids^2)+log(n)*mean(hats)}, where \code{n} is the length of
+#'  both \code{resids} and \code{hats}.}
 #'  \item{"rGCV"}{ A robust version of \code{GCV} where mean is replaced
 #'  by a robust M-estimator of scale of \code{resids/(1-hats)}, see 
 #'  \link[robustbase]{scaleTau2} for details.}
@@ -537,15 +547,15 @@ GCV_QuantileQp <- function(lambda, Z, Y, H, alpha=1/2, vrs="C", custfun=NULL, OS
 #' @return A named numerical vector of values. The length of the vector depends
 #' on the input. The vector contains (some of) the values:
 #' \itemize{
-#'  \item{"AIC"}{ Akaike's information criterion given by 
-#'  \code{mean(resids^2)+2*mean(hats)}, where \code{n} is the length of
-#'  both \code{resids} and \code{hats}.}
+#'  \item{"AIC"}{Akaike's information criterion given by 
+#'  \code{mean(resids^2)+2*mean(hats)}.}
 #'  \item{"GCV"}{ Leave-one-out cross-validation criterion given by
 #'  \code{mean((resids^2)/((1-hats)^2))}.}
 #'  \item{"GCV(tr)"}{ Modified leave-one-out cross-validation criterion 
 #'  given by \code{mean((resids^2)/((1-mean(hats))^2))}.}
 #'  \item{"BIC"}{ Bayes information criterion given by 
-#'  \code{mean(resids^2)+log(n)*mean(hats)}.}
+#'  \code{mean(resids^2)+log(n)*mean(hats)}, where \code{n} is the length of
+#'  both \code{resids} and \code{hats}.}
 #'  \item{"rGCV"}{ A robust version of \code{GCV} where mean is replaced
 #'  by a robust M-estimator of scale of \code{resids/(1-hats)}, see 
 #'  \link[robustbase]{scaleTau2} for details.}
@@ -637,6 +647,11 @@ GCV_crit = function(resids, hats, custfun=NULL){
 #' \code{R} version. Both should give (nearly) identical results, see 
 #' \link{IRLS}.
 #'
+#' @param tuning A non-negative tuning constant passed to \link{IRLS}. If 
+#' \code{NULL} (default), the default of \link{IRLS} for the given \code{type} 
+#' is used (\code{1.345} for the Huber loss, \code{1/100} for the 
+#' absolute/quantile loss).
+#'
 #' @details Cross-validation based on the median of squared residuals obtained
 #' in each fold of the data.
 #'
@@ -655,7 +670,7 @@ GCV_crit = function(resids, hats, custfun=NULL){
 #' kCV(lambda,Z,Y,H,type,k=5)
 #' @export
 
-kCV = function(lambda,Z,Y,H,type,alpha=1/2,k=5,vrs="C",tuning = 1.345){
+kCV = function(lambda,Z,Y,H,type,alpha=1/2,k=5,vrs="C",tuning = NULL){
   # k-fold cross-validation
   vrs = match.arg(vrs, c("C", "R"))
   n = length(Y)

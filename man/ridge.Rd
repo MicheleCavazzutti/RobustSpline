@@ -45,7 +45,7 @@ A list composed of:
  \item{"resids"}{ A numerical vector of length \code{n} containing the final
  set of residuals in the fit of \code{Y} on \code{Z}.}
  \item{"hat_values"}{ Diagonal terms of the (penalized) hat matrix of
- the form \code{Z*solve(t(Z)*Z + n*lambda*H)*t(Z)}.}
+ the form \code{Z*solve(t(Z)*Z + lambda*H)*t(Z)}.}
  \item{"fitted"}{ Fitted values in the model. A vector of length \code{n} 
  corresponding to the fits of \code{Y}.}
 }

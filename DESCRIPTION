@@ -5,13 +5,17 @@ Version: 0.4.0
 Date: 2025-12-15
 Authors@R: c(person("Stanislav", "Nagy", role = c("aut", "cre"),
 		     email = "nagy@karlin.mff.cuni.cz"),
-		     person("Michele", "Cavazzutti", role = "ctb")
+		     person("Michele", "Cavazzutti", role = "ctb"),
+		     person("OSQP authors", role = "cph",
+           	     comment = "Bundled OSQP library in src/osqp (Apache-2.0), see inst/COPYRIGHTS")
 		     )
 Maintainer: Stanislav Nagy <nagy@karlin.mff.cuni.cz>
 Description: Thin-plate spline methods for functional data: (i) regression for functional predictors and scalar response, and (ii) robust (multivariate) functional location estimation. The random functions are supposed to be discretely observed, but their domains are allowed to be multi-dimensional. Both robust and non-robust fits are implemented.
-License: GPL-2
+License: GPL (>= 3)
 Depends: R (>= 2.10.0)
-Imports: Rcpp (>= 1.0.10), Matrix, deldir, quantreg, polyclip, osqp, robustbase, MASS, methods, graphics
+Imports: Rcpp (>= 1.0.10), Matrix, deldir, quantreg, polyclip, osqp, robustbase, MASS, methods, graphics, grDevices, stats
+Suggests: rgl, RobStatTM, fields, akima, viridis
 LinkingTo: Rcpp, RcppArmadillo, osqp
+SystemRequirements: CMake
 RoxygenNote: 7.3.3
 Encoding: UTF-8

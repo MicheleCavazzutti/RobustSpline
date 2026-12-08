@@ -23,8 +23,8 @@ and \code{"chull"} are equivalent.}
 In general, can be a \code{q}-times-\code{d} matrix, where \code{q}
 is the number of points and \code{d} is the dimension. The matrix \code{I}
 then specifies the point from which to compute the domain \code{I}: 
-(a) If \code{method.I=="chull"}, the domain is the convex hull of \code{I}; 
-(b) If \code{method.I=="box"}, the domain is the smallest axes-aligned box
+(a) If \code{I.method=="chull"}, the domain is the convex hull of \code{I}; 
+(b) If \code{I.method=="box"}, the domain is the smallest axes-aligned box
 that contains \code{I}. If \code{I} is \code{NULL} (by default), then 
 \code{I} is taken to be the same as \code{x}. If \code{I.method=="box"}, 
 \code{I} can be specified also by a pair of real values \code{a<b}, 

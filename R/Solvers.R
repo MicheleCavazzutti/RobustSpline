@@ -273,7 +273,7 @@ IRLS = function(Z, Y, lambda, H, type, alpha=1/2, w=NULL, sc = 1,
 #'  \item{"resids"}{ A numerical vector of length \code{n} containing the final
 #'  set of residuals in the fit of \code{Y} on \code{Z}.}
 #'  \item{"hat_values"}{ Diagonal terms of the (penalized) hat matrix of
-#'  the form \code{Z*solve(t(Z)*Z + n*lambda*H)*t(Z)}.}
+#'  the form \code{Z*solve(t(Z)*Z + lambda*H)*t(Z)}.}
 #'  \item{"fitted"}{ Fitted values in the model. A vector of length \code{n} 
 #'  corresponding to the fits of \code{Y}.}
 #' }
@@ -385,7 +385,7 @@ ridge = function(Z, Y, lambda, H, w=NULL, vrs="C", toler_solve=1e-35){
 #'  \item{"resids"}{ A numerical vecotor of length \code{n} containing the final
 #'  set of residuals in the fit of \code{Y} on \code{Z}.}
 #'  \item{"hat_values"}{ Diagonal terms of the (penalized) hat matrix of
-#'  the form \code{Z*solve(t(Z)*Z + n*lambda*H)*t(Z)}.}
+#'  the form \code{Z*solve(t(Z)*Z + lambda*H)*t(Z)}.}
 #'  \item{"fitted"}{ Fitted values in the model. A vector of length \code{n} 
 #'  correponding to the fits of \code{Y}.}
 #' }
@@ -980,8 +980,8 @@ evaluate_objective = function(theta, Y, Z, H_star,type,alpha=1/2,tuning=1.345){ 
 #' In general, can be a \code{q}-times-\code{d} matrix, where \code{q}
 #' is the number of points and \code{d} is the dimension. The matrix \code{I}
 #' then specifies the point from which to compute the domain \code{I}: 
-#' (a) If \code{method.I=="chull"}, the domain is the convex hull of \code{I}; 
-#' (b) If \code{method.I=="box"}, the domain is the smallest axes-aligned box
+#' (a) If \code{I.method=="chull"}, the domain is the convex hull of \code{I}; 
+#' (b) If \code{I.method=="box"}, the domain is the smallest axes-aligned box
 #' that contains \code{I}. If \code{I} is \code{NULL} (by default), then 
 #' \code{I} is taken to be the same as \code{x}. If \code{I.method=="box"}, 
 #' \code{I} can be specified also by a pair of real values \code{a<b}, 
@@ -1021,6 +1021,9 @@ evaluate_objective = function(theta, Y, Z, H_star,type,alpha=1/2,tuning=1.345){ 
 #' vorArea(x = matrix(sort(x),ncol=1),I.method="box",I=c(0,1),plot=TRUE)
 #' # (c) I = [-1,1]
 #' vorArea(x = matrix(sort(x),ncol=1),I.method="chull",I=matrix(c(-1,1),ncol=1),plot=TRUE)
+#' 
+#' @importFrom deldir deldir tile.list
+#' @importFrom grDevices chull
 #' 
 #' @export
 
@@ -1085,9 +1088,9 @@ vorArea = function(x, I.method = "chull", I=NULL, scale = TRUE, plot = FALSE){
     I = list(x=I[,1],y=I[,2])
     #
     tesselation = tryCatch(
+      deldir(x[,1], x[,2]),
       error = function(cnd){
-        warning(paste0("vorArea failed, jittering data, ",cnd))
-        deldir(x[,1], x[,2])}, {
+        warning(paste0("vorArea failed, jittering data: ", conditionMessage(cnd)))
         deldir(jitter(x[,1]), jitter(x[,2]))
       })
       # deldir(x[,1], x[,2])

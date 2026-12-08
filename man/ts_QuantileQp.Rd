@@ -44,15 +44,14 @@ based on the residuals (\code{resids}) and hat values (\code{hats}) in
 the fitted models. Possible values are:
 \itemize{
  \item{"all"}{ All the criteria below are considered.}
- \item{"AIC"}{ Akaike's information criterion given by 
- \code{mean(resids^2)+log(n)*mean(hats)}, where \code{n} is the length of
- both \code{resids} and \code{hats}.}
+ \item{"AIC"}{ Akaike's information criterion given by \code{mean(resids^2)+2*mean(hats)}.}
  \item{"GCV"}{ Leave-one-out cross-validation criterion given by
  \code{mean((resids^2)/((1-hats)^2))}.}
  \item{"GCV(tr)"}{ Modified leave-one-out cross-validation criterion 
  given by \code{mean((resids^2)/((1-mean(hats))^2))}.}
  \item{"BIC"}{ Bayes information criterion given by 
- \code{mean(resids^2)+2*mean(hats)}.}
+  \code{mean(resids^2)+log(n)*mean(hats)}, where \code{n} is the length of
+ both \code{resids} and \code{hats}.}
  \item{"rGCV"}{ A robust version of \code{GCV} where mean is replaced
  by a robust M-estimator of scale of \code{resids/(1-hats)}, see 
  \link[robustbase]{scaleTau2} for details.}
@@ -71,8 +70,8 @@ See \link{QuantileQp} for further details.}
 criteria as a function of \code{lambda} should be given.}
 
 \item{lambda_grid}{An optional grid for select \code{lambda} from. By default
-this is set to be an exponential of a grid of 51 equidistant values
-in the interval from -28 to -1.}
+this is set to be an exponential of a grid of 9 equidistant values
+in the interval from -5 to -1.}
 
 \item{custfun}{A custom function combining the residuals \code{resids} and
 the hat values \code{hats}. The result of the function must be numeric, see 
@@ -101,12 +100,16 @@ specifying the complete domain \code{I} of the functional data.
 In general, can be a \code{q}-times-\code{d} matrix, where \code{q}
 is the number of points and \code{d} is the dimension. The matrix \code{I}
 then specifies the point from which to compute the domain \code{I}: 
-(a) If \code{method.I=="chull"}, the domain is the convex hull of \code{I}; 
-(b) If \code{method.I=="box"}, the domain is the smallest axes-aligned box
+(a) If \code{I.method=="chull"}, the domain is the convex hull of \code{I}; 
+(b) If \code{I.method=="box"}, the domain is the smallest axes-aligned box
 that contains \code{I}. If \code{I} is \code{NULL} (by default), then 
 \code{I} is taken to be the same as \code{x}. If \code{I.method=="box"}, 
 \code{I} can be specified also by a pair of real values \code{a<b}, 
 in which case we take \code{I} to be the axis-aligned square \code{[a,b]^d}.}
+
+\item{OSQP_res_abs}{Absolute tolerance for OSQP quadratic programming solver (default: 1e-6).}
+
+\item{OSQP_res_rel}{Relative tolerance for OSQP quadratic programming solver (default: 1e-6).}
 }
 \value{
 The output differs depending whether \code{jcv="all"} or 
@@ -124,7 +127,7 @@ not. If a specific cross-validation method is selected (that is,
  observed.}
  \item{"alpha_hat"}{ Estimate of \code{alpha0}, a numerical value.}
  \item{"hat_values"}{ Diagonal terms of the (possibly penalized) hat 
- matrix of the form \code{Z*solve(t(Z)*W*Z+n*lambda*H)*t(Z)*W}, 
+ matrix of the form \code{Z*solve(t(Z)*W*Z+lambda*H)*t(Z)*W}, 
  where \code{W} is the diagonal weight matrix in the final iteration 
  of \link{IRLS}.}
 }

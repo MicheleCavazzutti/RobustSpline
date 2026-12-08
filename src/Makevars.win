@@ -6,8 +6,7 @@
 # build system). It is analogous to Makevars (Unix/Linux/macOS) but includes
 # Windows-specific settings and library paths.
 #
-# The OSQP (Operator Splitting Quadratic Programming) library must be compiled
-# before running package build (see build instructions in main README).
+# The OSQP library is compiled automatically by the configure.win script.
 # ==============================================================================
 
 # ==============================================================================

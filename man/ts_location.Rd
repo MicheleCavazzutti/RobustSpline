@@ -63,15 +63,14 @@ based on the residuals (\code{resids}) and hat values (\code{hats}) in
 the fitted models. Possible values are:
 \itemize{
  \item{"all"}{ All the criteria below are considered.}
- \item{"AIC"}{ Akaike's information criterion given by 
- \code{mean(resids^2)+log(n)*mean(hats)}, where \code{n} is the length of
- both \code{resids} and \code{hats}.}
+ \item{"AIC"}{ Akaike's information criterion given by \code{mean(resids^2)+2*mean(hats)}.}
  \item{"GCV"}{ Leave-one-out cross-validation criterion given by
  \code{mean((resids^2)/((1-hats)^2))}.}
  \item{"GCV(tr)"}{ Modified leave-one-out cross-validation criterion 
  given by \code{mean((resids^2)/((1-mean(hats))^2))}.}
  \item{"BIC"}{ Bayes information criterion given by 
- \code{mean(resids^2)+2*mean(hats)}.}
+ \code{mean(resids^2)+log(n)*mean(hats)}, where \code{n} is the length of
+ both \code{resids} and \code{hats}.}
  \item{"rGCV"}{ A robust version of \code{GCV} where mean is replaced
  by a robust M-estimator of scale of \code{resids/(1-hats)}, see 
  \link[robustbase]{scaleTau2} for details.}
@@ -100,7 +99,7 @@ criteria as a function of \code{lambda} should be displayed.}
 
 \item{lambda_grid}{An optional grid for selecting \code{lambda} values. By default
 this is set to be an exponential of a grid of \code{lambda_length} 
-equidistant values in the interval from -28 to -1.}
+equidistant values in the interval from -12 to -1.}
 
 \item{lambda_length}{Number of elements in the grid of values \code{lambda}. 
 By default chosen to be 51.}
@@ -146,7 +145,7 @@ a list is returned with the following components:
  \item{"gamma_hat"}{ Estimate of the penalty space coefficients. A vector of length \code{p}.}
  \item{"delta_hat"}{ Estimate of the polynomial space coefficients. A vector of length \code{M}.}
  \item{"hat_values"}{ Diagonal terms of the (possibly penalized and weighted)
- hat matrix of the form \code{Z*solve(t(Z)*W*Z+n*lambda*H)*t(Z)*W}, 
+ hat matrix of the form \code{Z*solve(t(Z)*W*Z+lambda*H)*t(Z)*W}, 
  where \code{W} is the diagonal weight matrix in the final iteration 
  of \link{IRLS}. A numerical vector of length \code{m}.}
  \item{"weights"}{ The vector of weights given to the observations in the 
@@ -187,7 +186,7 @@ res = ts_location(Y, tobs=tobs, r=2, type="square", plotCV=TRUE)
 
 }
 \references{
-Ioannis Kalogridis and Stanislav Nagy. (2025). Robust multidimensional 
+Ioannis Kalogridis, Stanislav Nagy and Michele Cavazzutti (2026). Robust multidimensional 
 location estimation from discretely sampled functional data. 
 \emph{Under review}.
 }
