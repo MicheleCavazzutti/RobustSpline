@@ -6,15 +6,19 @@ R package *RobustSpline*. Thin-plate spline methods for functional data:
    
 The random functions are supposed to be discretely observed, but their domains are allowed to be multi-dimensional. Both robust and non-robust fits are implemented.
 
-To install the package *RobustSpline* in Windows, you need to have *RTools* installed on your computer, see 
+All major functions in the package are implemented both in R and in C++ for computational efficiency.
 
-https://cran.r-project.org/bin/windows/Rtools/
+## Installation
+
+The package compiles the bundled [OSQP](https://osqp.org) solver, so a C/C++ toolchain and **CMake** are required:
+
+- **Windows:** install [RTools](https://cran.r-project.org/bin/windows/Rtools/) (recent versions include CMake); otherwise install CMake and add it to PATH.
+- **macOS:** Xcode command line tools (`xcode-select --install`) and CMake (`brew install cmake`, or the installer from https://cmake.org).
+- **Linux:** e.g. `sudo apt install build-essential cmake`.
 
 Then it is enough to run
 
 ```R
-#!R
-
 library(devtools)
 install_github("NagyStanislav/RobustSpline")
 
@@ -22,7 +26,7 @@ library(RobustSpline)
 help(package="RobustSpline")
 ```
 
-All major functions in the package are implemented both in R and in C++ for computational efficacy.
+## References
 
 - Ioannis Kalogridis and Stanislav Nagy. (2025). [Robust functional regression with discretely sampled predictors.](https://arxiv.org/abs/2311.13291) _Computational Statistics and Data Analysis,_ DOI: 10.1016/j.csda.2025.108308.
 - Ioannis Kalogridis, Stanislav Nagy, and Michele Cavazzutti. (2026). [Robust multidimensional location estimation from discretely sampled functional data.](https://arxiv.org/abs/2611.36467) _Under review._
@@ -35,7 +39,7 @@ Scalar-on-function regression with discretely observed functional data. Main fun
 * `ridge` for fast *Ridge Regression* with a given penalty matrix;
 * `ts_reg` for fitting robust thin-plate splines regression;
 * `ts_ridge` for fast fitting of non-robust thin-plate splines regression;
-* `ts_HuberQp` for fitting robust thin-plate splines regression with Huber loss based on quadratic programming.
+* `ts_HuberQp` for fitting robust thin-plate splines regression with Huber loss based on quadratic programming;
 * `ts_QuantileQp` for fitting robust thin-plate splines regression with absolute/quantile loss based on quadratic programming.
 
 ### Thin-plate spline regression: One-dimensional functional data
@@ -98,11 +102,11 @@ system.time(fit.huber <- ts_reg(X = x[, sub.p], Y = y, tobs = tobs, m=2,
 # > 0.84    0.03    0.89
 ```
 
-Functions `ts_reg`,`ts_ridge`,`ts_HuberQp` and  `ts_QuantileQp` use cross-validation to find a value of the penalization parameter lambda. The criteria are always based on the residuals (`resids`) and hat values (`hats`) in the fitted models. Six different cross-validation methods (plus a custom method that can be provided to the functions) are implemented:
-1. "AIC" Akaike's information criterion given by `mean(resids^2)+2*mean(hats)`, where `n` is the length of both `resids` and `hats`.
+Functions `ts_reg`, `ts_ridge`, `ts_HuberQp`, `ts_QuantileQp` and `ts_location` use cross-validation to find a value of the penalization parameter lambda. The criteria are always based on the residuals (`resids`) and hat values (`hats`) in the fitted models. Six different cross-validation methods (plus a custom method that can be provided to the functions) are implemented:
+1. "AIC" Akaike's information criterion given by `mean(resids^2)+2*mean(hats)`.
 2. "GCV" Leave-one-out cross-validation criterion given by `mean((resids^2)/((1-hats)^2))`.
 3. "GCV(tr)" Modified leave-one-out cross-validation criterion given by `mean((resids^2)/((1-mean(hats))^2))`.
-4. "BIC" Bayes information criterion given by `mean(resids^2)+log(n)*mean(hats)`.
+4. "BIC" Bayes information criterion given by `mean(resids^2)+log(n)*mean(hats)`, where `n` is the length of both `resids` and `hats`.
 5. "rGCV" A robust version of GCV where mean is replaced by a robust M-estimator of scale of `resids/(1-hats)`, see [scaleTau2](https://search.r-project.org/CRAN/refmans/robustbase/html/scaleTau2.html) for details.
 6. "rGCV(tr)" Modified version of a rGCV given by a robust M-estimator of scale of `resids/(1-mean(hats))`.
 
@@ -134,7 +138,7 @@ The same plots with the robust fit, Huber loss function.
 
 ### Thin-plate spline regression: Multi-dimensional functional data
 
-A real data example: data `ozone2` from R package [fields](https://www.rdocumentation.org/packages/fields/versions/16.3/topics/ozone2). The task is to predict the ozone concentration at a given station (southern Chicago), based on a sample of `n=89` bivariate discretely observed random functions (ozone concentration in the midwestern US over the period June 3,1987 through August 31, 1987, 89 days). 
+A real data example: data `ozone2` from R package [fields](https://www.rdocumentation.org/packages/fields/versions/16.3/topics/ozone2). The task is to predict the ozone concentration at a given station (southern Chicago), based on a sample of `n=89` bivariate discretely observed random functions (ozone concentration in the midwestern US over the period June 3, 1987 through August 31, 1987, 89 days). 
 
 Preprocessing and setting up the data.
 
@@ -159,7 +163,6 @@ apply(y,1,function(x) sum(is.na(x)))
 
 ### Data preprocessing
 j = 45      # response will be the ozone concentration at j-th station
-tun = 1.345 # tuning for the Huber estimator
 Y = y[,j] 
 tobs = ozone2$lon.lat[-j,]  # covariates observed at all but the j-th station
 X = y[,-j]                  # covariates: all but the j-th station
@@ -179,7 +182,7 @@ tspr = ts_preprocess(X,tobs,m)
 attach(tspr)
 ```
 
-Huber estimator: Preliminary scale estimation with an M-scale of an undersmoothned L1 estimator.
+Huber estimator: Preliminary scale estimation with an M-scale of an undersmoothed L1 estimator.
 
 ```R
 lambda0 = exp(-08)
@@ -199,7 +202,7 @@ system.time({
 # >  user  system elapsed 
 # > 257.41    1.73  280.93
 
-cvj = 6  # scaletau(tr) as the cross-validation criterion to use
+cvj = 6  # rGCV(tr) as the cross-validation criterion to use
 bhat.h = res.h$beta_hat[,cvj]
 ```
 Least squares regression estimator of the regression function (square loss function, non-robust).
@@ -283,12 +286,58 @@ for (iCity in 1:length(cityNames))
   text(cityLonLatMat[iCity,1] + 0.15,cityLonLatMat[iCity,2],
        cityNames[iCity],adj = 0, cex = 0.7) }
 points(ozone2$lon.lat, cex=.55, pch=16)
-# Outliers are depicted as red triangles
 points(ozone2$lon.lat[j, 1], ozone2$lon.lat[j, 2], cex=0.9, pch=16, 
        col = "yellow")
 ```
 
 <img width="1086" height="931" alt="H1_new0" src="https://github.com/user-attachments/assets/97dc63f3-7a00-4713-9032-30b878b40fd4" />
 
+## Robust (multivariate) functional location estimation
 
+Thin-plate spline estimation of the location (mean, median or quantile) function of a sample of discretely observed random functions. The functions do not need to be observed on a common grid: missing values `NA` in the data matrix are allowed. Main functions are:
 
+* `ts_location` for fitting (robust) thin-plate spline location estimators, with the penalization parameter lambda selected by cross-validation (see the criteria above);
+* `ts_predict_location` for evaluating the estimated location function at new points of the domain;
+* `ts_preprocess_location` and `transform_theta_location` for the underlying preprocessing and parametrization.
+
+The fitting method is chosen with argument `method`: `"ridge"` (square loss, non-robust), `"IRLS"` (any loss), `"HuberQp"` (Huber loss) or `"QuantileQp"` (absolute/quantile loss), the last two based on quadratic programming.
+
+```R
+d = 1                              # dimension of the domain
+m = 10                             # number of points per curve
+tobs = matrix(runif(m*d), ncol=d)  # location of observation points
+n = 500                            # sample size
+truemeanf1 = function(x)           # true location function
+  cos(4*pi*x[1])
+truemean = apply(tobs,1,truemeanf1) # discretized values of the true location
+Y = replicate(n, truemean + rnorm(m)) # a matrix of functional data, size m*n
+
+# introduce NAs: each point is observed with probability 1/2
+obsprob = 0.5
+B = matrix(rbinom(n*m,1,obsprob),ncol=n)
+for(i in 1:m) for(j in 1:n) if(B[i,j]==0) Y[i,j] = NA
+
+# non-robust fit (square loss) and robust fit (absolute loss)
+res.ls = ts_location(Y, tobs=tobs, r=2, type="square", method="ridge")
+res.l1 = ts_location(Y, tobs=tobs, r=2, type="absolute", method="QuantileQp")
+
+jcv = 3 # GCV(tr) as the cross-validation criterion to use
+
+# evaluate both estimates on a fine grid
+tobsnew = matrix(seq(0,1,length=501),ncol=1)
+pred.ls = ts_predict_location(tobs, tobsnew, res.ls$gamma_hat[,jcv], 
+                              res.ls$delta_hat[,jcv], r=2)
+pred.l1 = ts_predict_location(tobs, tobsnew, res.l1$gamma_hat[,jcv], 
+                              res.l1$delta_hat[,jcv], r=2)
+
+plot(rep(tobs,n), c(Y), cex=.2, pch=16, xlab="Domain", ylab="Y")
+lines(tobsnew, apply(tobsnew,1,truemeanf1), col="orange", lwd=2)
+lines(tobsnew, pred.ls, col=2, lwd=2)
+lines(tobsnew, pred.l1, col=4, lwd=2)
+legend("topleft", c("true", "square loss", "absolute loss"),
+       lwd=2, col=c("orange",2,4))
+```
+
+## License
+
+GPL (>= 3). The package includes a copy of the [OSQP](https://osqp.org) solver, distributed under the Apache License 2.0; see `inst/COPYRIGHTS`.
