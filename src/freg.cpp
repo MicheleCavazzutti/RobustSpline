@@ -765,7 +765,7 @@ Rcpp::List QuantileQpC(const arma::sp_mat& Z,
 
   // Block (0,0): 2*lambda*H + eps*I_p
   arma::mat H_p = 2.0 * lambda * H;
-  H_p.diag() += 1e-6; // Regularization
+  H_p.diag() += 1e-12; // Regularization
   Psp.submat(0, 0, p-1, p-1) = arma::sp_mat(H_p);
 
   // Blocks (p:p+2n, p:p+2n): eps*I on slack variables
