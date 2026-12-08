@@ -25,7 +25,7 @@ help(package="RobustSpline")
 All major functions in the package are implemented both in R and in C++ for computational efficacy.
 
 - Ioannis Kalogridis and Stanislav Nagy. (2025). [Robust functional regression with discretely sampled predictors.](https://arxiv.org/abs/2311.13291) _Computational Statistics and Data Analysis,_ DOI: 10.1016/j.csda.2025.108308.
-- Ioannis Kalogridis and Stanislav Nagy. (2025). Robust multidimensional location estimation from discretely sampled functional data.
+- Ioannis Kalogridis, Stanislav Nagy, and Michele Cavazzutti. (2026). [Robust multidimensional location estimation from discretely sampled functional data.](https://arxiv.org/abs/2611.36467) _Under review._
 
 ## Regression for functional predictors and scalar response
 
